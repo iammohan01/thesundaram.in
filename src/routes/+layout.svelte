@@ -169,7 +169,10 @@
 />
 
 
-<div class="container relative mx-auto flex min-h-[100dvh] w-full max-w-[1000px] bg-pattern bg-contain">
+<div
+	class="container relative mx-auto flex min-h-[100dvh] w-full max-w-[1000px] bg-pattern bg-contain"
+	class:reading={isThoughts}
+>
 	<div class="relative flex h-screen w-full min-h-0 flex-col">
 		<!-- Main content area. h-screen plus min-h-0 on the flex ancestors
 		     keeps this element's height at the viewport (flex items prefer
