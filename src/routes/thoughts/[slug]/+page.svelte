@@ -88,6 +88,16 @@
 	.post-body :global(strong) {
 		font-weight: 600;
 	}
+	.post-body :global(blockquote) {
+		border-left: 3px solid color-mix(in srgb, currentColor 40%, transparent);
+		background-color: color-mix(in srgb, currentColor 7%, transparent);
+		border-radius: 0 8px 8px 0;
+		padding: 0.7em 1em;
+		margin: 1em 0;
+	}
+	.post-body :global(blockquote p) {
+		margin: 0;
+	}
 	/* Tables: bordered, compact, and horizontally scrollable rather than
 	   squeezed into unreadable columns on narrow widths. */
 	.post-body :global(table) {
