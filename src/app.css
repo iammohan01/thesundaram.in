@@ -77,3 +77,10 @@ html, body {
 html {
 	-webkit-text-size-adjust: 100%;
 }
+
+/* The pattern.svg tiles black-at-7% shapes: invisible on the dark theme,
+   but in light mode they sit behind text and ruin readability. Fade the
+   container's pattern in light mode so text wins. */
+:root:not([data-theme='dark']) .bg-pattern {
+	background-image: none;
+}

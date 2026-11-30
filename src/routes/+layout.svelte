@@ -25,11 +25,14 @@
 	});
 
 	let { children } = $props();
+	// Blog pages take the full width; every other page keeps the narrow column.
+	let isThoughts = $derived($page.url.pathname.startsWith('/thoughts'));
 	let routes = [
 		{ name: 'me', path: '/' },
 		{ name: 'about', path: '/about' },
 		{ name: 'tech', path: '/tech' },
-		{ name: 'work', path: '/work' }
+		{ name: 'work', path: '/work' },
+		{ name: 'thoughts', path: '/thoughts' }
 	];
 
 	let lastScrollTime = 0;
@@ -72,16 +75,23 @@
 	const handleScroll = async (e: WheelEvent) => {
 		if (!browser) return;
 		if (e.ctrlKey || e.metaKey) return; // Skip if it's a zoom event
-		
+
+		// Blog pages are for reading: no scroll-triggered navigation there.
+		if ($page.url.pathname.startsWith('/thoughts')) return;
+
 		const now = Date.now();
 		if (now - lastScrollTime < scrollThreshold || isNavigating) return;
 		lastScrollTime = now;
 
 		const currentIndex = routes.findIndex(route => route.path === $page.url.pathname);
-		
-		// Check if we're at the bottom of the page
-		const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight;
-		
+
+		// The content wrapper is the scroll container; measure the bottom
+		// there rather than on the window.
+		const scroller = document.querySelector('[style*="view-transition-name"]') as HTMLElement | null;
+		const isAtBottom = scroller
+			? scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2
+			: window.innerHeight + window.scrollY >= document.documentElement.scrollHeight;
+
 		if (e.deltaY > 0 && currentIndex < routes.length - 1 && isAtBottom) {
 			// Scroll down - go to next route only if at bottom
 			isNavigating = true;
@@ -97,7 +107,8 @@
 
 	const kk = async (e: KeyboardEvent) => {
 		if (isNavigating) return;
-		
+		if ($page.url.pathname.startsWith('/thoughts')) return;
+
 		const currentIndex = routes.findIndex(route => route.path === $page.url.pathname);
 		if(e.code == "ArrowUp" && currentIndex > 0){
 			isNavigating = true;
@@ -121,7 +132,8 @@
 
 	const handleTouchEnd = async (e: TouchEvent) => {
 		if (isNavigating) return;
-		
+		if ($page.url.pathname.startsWith('/thoughts')) return;
+
 		touchEndX = e.changedTouches[0].clientX;
 		const swipeDistance = touchEndX - touchStartX;
 		
@@ -158,13 +170,27 @@
 
 
 <div class="container relative mx-auto flex min-h-[100dvh] w-full max-w-[1000px] bg-pattern bg-contain">
-	<div class="relative flex w-full flex-col">
-		<!-- Main content area -->
-		<div style="view-transition-name: page" class="flex-1 w-full md:w-3/4 overflow-y-auto pb-20 md:pb-0 mt-[20%]">
-			<div class="flex w-full flex-col items-start justify-end px-4 md:px-0">
-				<div class="w-full md:w-[85%] p-[5%]">
-					<div class="flex flex-col items-start gap-4">
-						{@render children()}
+	<div class="relative flex h-screen w-full min-h-0 flex-col">
+		<!-- Main content area. h-screen plus min-h-0 on the flex ancestors
+		     keeps this element's height at the viewport (flex items prefer
+		     their content height otherwise), so it — not the window — is
+		     the scroll container, and sticky headers inside it can pin.
+		     The 20% lead-in is a spacer inside the flow, not padding:
+		     sticky top:0 pins to the padding edge, which padding-top
+		     would park at 20% down the screen. -->
+		<div class="relative flex h-screen w-full min-h-0 flex-col">
+			<div
+				style="view-transition-name: page"
+				class={isThoughts
+					? 'min-h-0 w-full flex-1 overflow-y-auto pb-20 md:pb-0'
+					: 'min-h-0 w-full flex-1 overflow-y-auto pb-20 md:pb-0 md:w-3/4'}
+			>
+				<div class="h-[20vh]" aria-hidden="true"></div>
+				<div class="flex w-full flex-col items-start justify-end px-4 md:px-0">
+					<div class={isThoughts ? 'w-full p-[5%]' : 'w-full p-[5%] md:w-[85%]'}>
+						<div class="flex flex-col items-start gap-4">
+							{@render children()}
+						</div>
 					</div>
 				</div>
 			</div>
@@ -189,8 +215,8 @@
 			</nav>
 		</div>
 
-		<!-- Desktop Navigation -->
-		<div class="hidden md:absolute md:right-[5%] md:flex pt-[20%] md:w-1/5 md:flex-col md:items-end md:justify-end p-4 rounded-lg" style="background-color: var(--nav-bg);">
+		<!-- Desktop Navigation: fixed so it never scrolls with the page. -->
+		<div class="hidden md:fixed md:right-[5%] md:top-[20%] md:flex md:w-[15%] md:flex-col md:items-end md:justify-end p-4 rounded-lg" style="background-color: var(--nav-bg);">
 			<ThemeToggle  />
 			<p
 				class="text-4xl font-black mb-8"
