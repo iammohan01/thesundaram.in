@@ -56,6 +56,8 @@ When the first turn arrow appeared on the dashboard from a Google Maps notificat
 
 And one thing falls out of this design for free, which might be my favourite detail: **it works completely offline.** Google Maps has downloadable offline maps, and its navigation notifications fire exactly the same with no data connection at all. My app reads them locally and pushes the frames over Bluetooth — also local. So the entire pipeline — map tiles, guidance, cluster arrows — runs with the phone in airplane mode. No internet required, anywhere in the chain, ever. On a remote trail with zero signal, the arrows keep coming.
 
+> **Field report from the lab:** most of this reverse engineering happened with the bike's ignition left on so the cluster would stay awake and talk to me. Hours of "just one more frame" later, the bike wouldn't crank — a **two-week-old bike with a drained battery**, sacrificed to science. The cluster draws more than you'd think when it's sitting there politely waiting for frames. Pro tip: keep a charger handy, or probe faster.
+
 ## Credit where it's due
 
 - **[Knight](https://github.com/thirdbyte/knight)** — for decoding the Hero console protocol and writing it all down.
