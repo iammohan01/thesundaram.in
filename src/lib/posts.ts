@@ -2,6 +2,7 @@ export type PostMeta = {
 	slug: string;
 	title: string;
 	date: string;
+	updated?: string;
 	summary: string;
 };
 
@@ -17,6 +18,7 @@ export function allPosts(): PostMeta[] {
 			slug: path.replace('../posts/', '').replace('.md', ''),
 			title: file.metadata.title,
 			date: file.metadata.date,
+			updated: file.metadata.updated,
 			summary: file.metadata.summary ?? ''
 		}))
 		.sort((a, b) => (a.date < b.date ? 1 : -1));

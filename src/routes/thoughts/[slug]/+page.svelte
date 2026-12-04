@@ -50,7 +50,9 @@
 		>
 			{data.meta.title}
 		</h1>
-		<span class="text-sm opacity-60">{formatDate(data.meta.date)}</span>
+		<span class="text-sm opacity-60">
+			{formatDate(data.meta.date)} {#if data.meta.updated}&nbsp;- &nbsp;updated {formatDate(data.meta.updated)}{/if}
+		</span>
 	</header>
 
 	<!-- When this scrolls out of view, the header is stuck: shrink the title. -->
@@ -59,6 +61,22 @@
 	<div class="post-body flex flex-col gap-4 text-lg leading-relaxed">
 		<Content />
 	</div>
+
+	<footer class="post-footer flex flex-col gap-2 px-2 pt-6 text-sm opacity-60">
+		<hr class="post-footer-rule" />
+		<p>
+			Written and ridden by Mohanasundaram.
+			{#if data.meta.updated}
+				First published {formatDate(data.meta.date)}; last updated {formatDate(data.meta.updated)} — corrections and new evidence land as they are verified on the bike.
+			{:else}
+				Published {formatDate(data.meta.date)}.
+			{/if}
+		</p>
+		<p>
+			The claims in this post are backed by captures and photographs in the
+			<a href="https://github.com/iammohan01/xpulse">xpulse repo</a>; anything marked an inference is exactly that. Spotted something your own cluster renders differently? The dev screen's token sweep turns it into evidence in five minutes — I'd love to hear about it.
+		</p>
+	</footer>
 </div>
 
 <style>
@@ -228,5 +246,21 @@
 	}
 	.post-body :global(p:has(> img:only-child)) {
 		margin: 0.5em 0;
+	}
+	/* Struck-through corrections stay readable but visibly retired. */
+	.post-body :global(del) {
+		opacity: 0.55;
+	}
+	.post-footer-rule {
+		border: none;
+		border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+		margin: 0;
+	}
+	.post-footer a {
+		text-decoration: underline dotted;
+		text-underline-offset: 3px;
+	}
+	.post-footer a:hover {
+		opacity: 0.7;
 	}
 </style>

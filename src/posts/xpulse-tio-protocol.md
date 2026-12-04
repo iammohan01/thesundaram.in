@@ -1,6 +1,7 @@
 ---
-title: "Teaching my motorcycle to speak: decoding the Xpulse 210's cluster protocol byte by byte"
+title: "Teaching my motorcycle to speak: decoding the Xpulse 210's cluster protocol byte by byte (updated Dec 4, 2026)"
 date: 2026-12-01
+updated: 2026-12-04
 summary: "Every frame my bike's cluster understands — the BLE handshake, the ASCII opcodes, the navigation frame layout, and the direction-token map I verified by probing every letter A–Z against the live cluster."
 ---
 
@@ -83,15 +84,17 @@ The decompiled app maps maneuver IDs to symbol bytes, but the table is incomplet
 
 | Token | Cluster shows | | Token | Cluster shows |
 |---|---|---|---|---|
-| `I` / `J` | Turn left / right | | `N` | **Roundabout** (exit right) |
-| `G` | Straight ahead | | `T` / `U` | Roundabout exit left / back |
-| `C` / `D` | Slight left / right | | `O` | **U-turn** |
+| `I` / `J` | Turn left / right | | `N` | **Roundabout** (exit right, count inside) |
+| `G` | Straight ahead | | `U` | Roundabout, exit back |
+| `C` / `D` | Slight left / right | | `O` / `P` | **U-turn left / right** |
 | `E` / `F` | Sharp left / right | | `Q` / `R` | Keep left / right (forks) |
-| `K` / `L` | Ramp / ramp right | | `B` | "RE-ROUTE" banner |
-| `V` | Merge | | `P` / `Y` | Car / ferry pictograms |
-| `H` | Arrived (tick) | | `A` `M` `S` `W` | (nothing renders) |
+| `K` / `L` | Ramp left / right | | `B` | "RE-ROUTE" banner |
+| `V` | Merge | | `T` / `Y` | Car-on-ramp / ferry pictograms |
+| `H` | Arrived (**chequered flag**) | | `A` `M` `S` `W` | (nothing renders) |
 
-The decompiled table said `B` was the roundabout and `P` was the U-turn. **On the real cluster, `B` prints "RE-ROUTE" and `P` draws a little car.** Without the probe, every U-turn would have shown a ferry and every roundabout a rerouting error — the kind of bug you only catch because the hardware is honest.
+~~The decompiled table said `B` was the roundabout and `P` was the U-turn. On the real cluster, `B` prints "RE-ROUTE" and `P` draws a little car.~~ **That correction was itself wrong, and the automated photo sweep settled it (update, Dec 4):** `B` does print "RE-ROUTE" — but `P` is no car; it draws a **right-facing U-turn arrow**, mirrored by `O` on the left. The actual car pictogram is `T`, which the earlier probe had filed as "roundabout, exit left" — a quick glance at a small glyph, disproven the moment the sweep photographed every token in one sitting. And the arrival token `H` renders a **chequered flag**, not a tick. The corrected table above is now photo-verified for all 24 tokens.
+
+This changed shipping behavior: Google Maps never says which side a U-turn goes, but Indian U-turns cross the right lane, so the app now sends `P` for every U-turn — before the sweep, riders got a backwards arrow (or, per the original bad mapping, would have gotten a ferry). Without the probe, every U-turn would have shown a ferry and every roundabout a rerouting error — the kind of bug you only catch because the hardware is honest. And without the *automated* sweep, the probe's own mistakes would have stayed in the docs — the kind of bug you only catch because you made the hardware easy to photograph.
 
 ## Feeding it from Google Maps
 
@@ -115,3 +118,11 @@ Two quirks from the road:
 - The `nextDirection` and `secondRoundabout` tail fields beyond "the cluster accepts them"
 
 Everything above is implemented in [`Protocol.kt`](https://github.com/iammohan01/xpulse/blob/main/app/src/main/java/com/xpulse/ride/Protocol.kt) with the evidence for each claim in comments, and the heavier specs — including the Xtreme 125R origin and the separate encrypted TCU stack — are in the [docs folder](https://github.com/iammohan01/xpulse/tree/main/docs). If you probe something new on your own cluster, the dev screen's token sweep makes it a five-minute job — tell me what you find.
+
+---
+
+### Update log
+
+**December 4, 2026** — The direction-token table was corrected and is now fully photo-verified. The earlier build of this page carried two mistakes from the first manual probe: `P` was listed as a car pictogram (it is actually the **right U-turn**; `O` is the left one), and `T` was listed as "roundabout, exit left" (it is actually the **car-on-ramp pictogram**). `H` renders a **chequered flag**, not a tick. The fix came from automating the probe: the app's dev screen now has a one-tap sweep that sends all 24 tokens in sequence and photographs each render with the in-app camera, so the mapping is evidence, not memory. Real-ride behavior changed too — Maps U-turns now send `P`, so the cluster's arrow finally points the way the maneuver actually goes. Three parser bugs harvested from a live-ride notification dump were fixed in the same round: mid-route "Rerouting…" updates no longer trigger phantom arrivals (they now show the `B` RE-ROUTE banner), distance-less maneuvers near the destination now update the cluster instead of going stale, and straight-stretch guidance carries forward instead of blanking.
+
+*Corrections to this page are tracked in the [repo's commit history](https://github.com/iammohan01/xpulse). Protocol claims marked "verified" are backed by captured frames or photographs in the repo; anything still labelled an inference is exactly that.*
